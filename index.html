@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeBot </title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="header">
+      <span class="avatar">🤖</span>
+      <div>
+        <h3>CodeBot</h3>
+        <p>Rule-based NLP · CodSoft Internship</p>
+      </div>
+    </div>
+    <div id="messages"></div>
+    <div id="input-row">
+      <input id="user-input" type="text" placeholder="Type a message…" autocomplete="off" />
+      <button id="send-btn" onclick="handleSend()">Send ➤</button>
+    </div>
+  </div>
+  <script src="chatbot.js"></script>
+</body>
+</html>

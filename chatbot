@@ -1,0 +1,112 @@
+// ── Rule Engine ──────────────────────────────────────────────
+const rules = [
+  {
+    patterns: [/\b(hi|hello|hey|greetings)\b/i],
+    responses: [
+      "Hey there! 👋 I'm CodeBot. Ask me anything!",
+      "Hello! Great to meet you. What's on your mind?",
+    ],
+  },
+  {
+    patterns: [/\b(how are you|how are things)\b/i],
+    responses: [
+      "I'm doing great! Always at 100% — I'm a bot 🚀",
+      "All circuits operational! Ready to help. 😄",
+    ],
+  },
+  {
+    patterns: [/\b(what is python|python programming)\b/i],
+    responses: [
+      "Python is a high-level, interpreted language created by Guido van Rossum. Great for web dev, data science, and AI! 🐍",
+    ],
+  },
+  {
+    patterns: [/\b(joke|make me laugh|tell.*joke)\b/i],
+    responses: [
+      "Why do programmers prefer dark mode? Because light attracts bugs! 😂",
+      "Why did the dev go broke? He used up all his cache! 💸",
+    ],
+  },
+  {
+    // Dynamic response — calls a function
+    patterns: [/\b(what time|current time)\b/i],
+    responses: [() => `The time is ⏰ ${new Date().toLocaleTimeString()}`],
+  },
+  {
+    // Math evaluation — pattern matches expressions like "5 + 3"
+    patterns: [/\d+\s*[\+\-\*\/]\s*\d+/],
+    responses: [
+      (msg) => {
+        try {
+          const clean = msg.replace(/[^0-9+\-*/().% ]/g, "");
+          const result = Function('"use strict"; return (' + clean + ")")();
+          return `🧮 Answer: ${result}`;
+        } catch {
+          return "Couldn't compute that. Try something like '10 + 5'.";
+        }
+      },
+    ],
+  },
+  {
+    patterns: [/\b(help|what can you do|commands)\b/i],
+    responses: [
+      "I can help with:\n• Greetings\n• Python questions\n• Jokes\n• Current time\n• Simple math (e.g. 10 + 5)\n• General chat",
+    ],
+  },
+  {
+    patterns: [/\b(bye|goodbye|exit|quit)\b/i],
+    responses: [
+      "Goodbye! Happy coding! 🚀",
+      "See you later! Keep building! 💪",
+    ],
+  },
+];
+
+const fallbacks = [
+  "Hmm, I'm not sure about that. Try typing 'help'! 🤔",
+  "I don't have a rule for that yet. Ask me something else!",
+];
+
+// ── Core function ─────────────────────────────────────────────
+function getResponse(userMessage) {
+  for (const rule of rules) {
+    for (const pattern of rule.patterns) {
+      if (pattern.test(userMessage)) {
+        const pick =
+          rule.responses[Math.floor(Math.random() * rule.responses.length)];
+        // If response is a function, call it
+        return typeof pick === "function" ? pick(userMessage) : pick;
+      }
+    }
+  }
+  // No rule matched → fallback
+  return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+}
+
+// ── DOM helpers ───────────────────────────────────────────────
+const msgBox = document.getElementById("messages");
+
+function addMessage(text, sender) {
+  const div = document.createElement("div");
+  div.className = "message " + sender;
+  div.innerHTML = `<span class="bubble">${text.replace(/\n/g, "<br>")}</span>`;
+  msgBox.appendChild(div);
+  msgBox.scrollTop = msgBox.scrollHeight;
+}
+
+function handleSend() {
+  const input = document.getElementById("user-input");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  addMessage(text, "user");
+  // Simulate typing delay
+  setTimeout(() => addMessage(getResponse(text), "bot"), 500);
+}
+
+document.getElementById("user-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") handleSend();
+});
+
+// Welcome message on load
+addMessage("Hello! 👋 I'm CodeBot. Type 'help' to see what I can do!", "bot");
